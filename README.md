@@ -1,9 +1,9 @@
 # Simon Game 🎮
 
-A memory-based game built using HTML, CSS and JavaScript.
+A memory-based interactive game built using HTML, CSS and JavaScript.
 
 ## 🔗 Live Demo
-https://rishijoshi123.github.io/simon-game/
+https://rishijoshi123.github.io/simon_game/
 
 ## 🚀 Technologies Used
 - HTML
