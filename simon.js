@@ -1,90 +1,111 @@
-
 var buttonColours = ["red", "blue", "green", "yellow"];
 
 var gamePattern = [];
 var userClickedPattern = [];
 
 var started = false;
+var acceptingInput = false; // false while the next colour is being shown
+var endless = false;        // true after the player chooses "Keep Going"
 var level = 0;
 var MAX_LEVEL = 5;
 
-$(document).keypress(function() {
-  if (!started) {
-    $("#level-title").text("Level " + level);
-    nextSequence();
-    started = true;
-  }
-});
+var HIGH_SCORE_KEY = "simon-high-score";
+var highScore = loadHighScore();
 
-// Add touch support for mobile devices
-var touchStartTime = 0;
-$(document).on("touchstart", function(e) {
-  // Prevent multiple rapid touches from triggering multiple starts
-  var currentTime = new Date().getTime();
-  if (currentTime - touchStartTime < 500) {
+$("#max-level").text(MAX_LEVEL);
+$("#high-score").text(highScore);
+
+// ---------- Starting the game ----------
+
+// Keyboard: any key starts the game (original behaviour)
+$(document).on("keydown", function (event) {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
     return;
   }
-  touchStartTime = currentTime;
-  
-  // Only start game if it hasn't started and touch is not on a button
-  if (!started && !$(e.target).hasClass("btn")) {
-    $("#level-title").text("Level " + level);
-    nextSequence();
-    started = true;
+  // Let Enter/Space activate a focused button normally
+  if ($(event.target).is("button") && (event.key === "Enter" || event.key === " ")) {
+    return;
+  }
+  if (!started && $("#congrats-container").prop("hidden")) {
+    startGame();
   }
 });
 
-$(".btn").click(function() {
+// Touch / mouse: a real Start button, so phones and tablets can play
+$("#start-btn").on("click", startGame);
+$("#play-again-btn").on("click", function () {
+  $("#congrats-container").prop("hidden", true);
+  $("#game-container, #start-btn, #hint").show();
+  startGame();
+});
+$("#keep-going-btn").on("click", function () {
+  started = true;
+  endless = true;
+  $("#congrats-container").prop("hidden", true);
+  $("#game-container, #start-btn, #hint").show();
+  $("body").addClass("playing");
+  setTimeout(nextSequence, 500);
+});
 
+function startGame() {
+  if (started) {
+    return;
+  }
+  started = true;
+  endless = false;
+  level = 0;
+  gamePattern = [];
+  updateScore(0);
+  $("body").addClass("playing");
+  setTimeout(nextSequence, 300);
+}
+
+// ---------- Playing ----------
+
+$(".btn").on("click", function () {
   var userChosenColour = $(this).attr("id");
-  userClickedPattern.push(userChosenColour);
 
   playSound(userChosenColour);
   animatePress(userChosenColour);
 
-  // Only check answer if game has started
-  if (started) {
-    checkAnswer(userClickedPattern.length-1);
+  // Only record and check answers while a round is waiting for input
+  if (!started || !acceptingInput) {
+    return;
   }
-});
 
+  userClickedPattern.push(userChosenColour);
+  checkAnswer(userClickedPattern.length - 1);
+});
 
 function checkAnswer(currentLevel) {
 
-    if (gamePattern[currentLevel] === userClickedPattern[currentLevel]) {
+  if (gamePattern[currentLevel] === userClickedPattern[currentLevel]) {
 
-      console.log("success");
+    if (userClickedPattern.length === gamePattern.length) {
+      acceptingInput = false;
+      updateScore(level);
 
-      if (userClickedPattern.length === gamePattern.length){
-        // Check if user has completed all 5 levels
-        if (level === MAX_LEVEL) {
-          setTimeout(function () {
-            showCongratsPage();
-          }, 1000);
-        } else {
-          setTimeout(function () {
-            nextSequence();
-          }, 1000);
-        }
+      // Check if the user has completed all levels
+      if (level === MAX_LEVEL && !endless) {
+        setTimeout(showCongratsPage, 1000);
+      } else {
+        setTimeout(nextSequence, 1000);
       }
-
-    } else {
-
-      console.log("wrong");
-
-      playSound("wrong");
-
-      $("body").addClass("game-over");
-      setTimeout(function () {
-        $("body").removeClass("game-over");
-      }, 200);
-
-      $("#level-title").text("Game Over, Press Any Key to Restart");
-
-      //2. Call startOver() if the user gets the sequence wrong.
-      startOver();
     }
 
+  } else {
+
+    playSound("wrong");
+
+    $("body").addClass("game-over");
+    setTimeout(function () {
+      $("body").removeClass("game-over");
+    }, 200);
+
+    $("#level-title").text("Game Over! Press Start to Restart");
+
+    startOver();
+  }
 }
 
 function nextSequence() {
@@ -97,13 +118,21 @@ function nextSequence() {
   var randomChosenColour = buttonColours[randomNumber];
   gamePattern.push(randomChosenColour);
 
-  $("#" + randomChosenColour).fadeIn(100).fadeOut(100).fadeIn(100);
+  // Flash the button with opacity (fading to display:none would shift the grid)
+  $("#" + randomChosenColour).animate({ opacity: 0 }, 100).animate({ opacity: 1 }, 100, function () {
+    acceptingInput = true;
+  });
   playSound(randomChosenColour);
 }
 
 function playSound(name) {
   var audio = new Audio("sounds/" + name + ".mp3");
-  audio.play();
+  var playing = audio.play();
+  if (playing !== undefined) {
+    playing.catch(function () {
+      // Autoplay can be blocked until the first user interaction – ignore.
+    });
+  }
 }
 
 function animatePress(currentColor) {
@@ -113,18 +142,45 @@ function animatePress(currentColor) {
   }, 100);
 }
 
-//1. Create a new function called startOver().
 function startOver() {
-
-  //3. Inside this function, you'll need to reset the values of level, gamePattern and started variables.
   level = 0;
   gamePattern = [];
   started = false;
+  acceptingInput = false;
+  endless = false;
+  $("body").removeClass("playing");
+  $("#start-btn").text("Restart");
 }
 
 function showCongratsPage() {
-  // Hide game container and show congratulations page
-  $("#game-container").hide();
-  $("#level-title").hide();
-  $("#congrats-container").show();
+  // Hide the board and show the congratulations panel
+  started = false; // so "Play Again" can start a fresh game
+  $("body").removeClass("playing");
+  $("#game-container, #start-btn, #hint").hide();
+  $("#level-title").text("You Win!");
+  $("#congrats-container").prop("hidden", false);
+  $("#keep-going-btn").trigger("focus");
+}
+
+// ---------- Score & high score (saved in localStorage) ----------
+
+function updateScore(score) {
+  $("#score").text(score);
+  if (score > highScore) {
+    highScore = score;
+    $("#high-score").text(highScore);
+    try {
+      localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
+    } catch (e) {
+      // localStorage can be unavailable (e.g. private mode) – keep the score in memory
+    }
+  }
+}
+
+function loadHighScore() {
+  try {
+    return parseInt(localStorage.getItem(HIGH_SCORE_KEY), 10) || 0;
+  } catch (e) {
+    return 0;
+  }
 }

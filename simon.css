@@ -1,53 +1,166 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-    text-align: center;
-    background-color: #011F3F;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background-color: #011F3F;
+  font-family: 'Press Start 2P', monospace;
+  color: #FEF2BF;
+  transition: background-color 0.1s;
+}
+
+main {
+  flex: 1;
+  padding: 0 1rem;
 }
 
 #level-title {
-    font-family: 'Press Start 2P', cursive;
-    font-size: 3rem;
-    margin: 5%;
-    color: #FEF2BF;
+  font-size: clamp(1.2rem, 5vw, 3rem);
+  line-height: 1.5;
+  margin: 2.5rem auto 1.25rem;
+  max-width: 900px;
+  color: #FEF2BF;
+}
+
+.scoreboard {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  font-size: clamp(0.7rem, 2.5vw, 1rem);
+  margin-bottom: 1.25rem;
+}
+
+.scoreboard strong {
+  color: #06D6A0;
+}
+
+.start-btn {
+  font-family: inherit;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  padding: 1rem 2rem;
+  color: #011F3F;
+  background-color: #06D6A0;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 #048a67;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.start-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #048a67;
+}
+
+.start-btn.secondary {
+  background-color: #FEF2BF;
+  box-shadow: 0 5px 0 #c9bb84;
+}
+
+.start-btn:focus-visible,
+.btn:focus-visible {
+  outline: 4px solid #FEF2BF;
+  outline-offset: 4px;
+}
+
+.hint {
+  font-size: 0.65rem;
+  opacity: 0.6;
+  margin: 0.9rem 0 0;
+}
+
+/* Hide the start button and hint while a round is being played */
+.playing #start-btn,
+.playing .hint {
+  visibility: hidden;
 }
 
 .container {
-    display: block;
-    width: 50%;
-    margin: auto;
-
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(14px, 4vw, 50px);
+  width: min(90vw, 500px, 60vh);
+  margin: 1.5rem auto 2rem;
 }
 
 .btn {
-    margin: 25px;
-    display: inline-block;
-    height: 200px;
-    width: 200px;
-    border: 10px solid black;
-    border-radius: 20%;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  border: clamp(5px, 1.6vw, 10px) solid black;
+  border-radius: 20%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:disabled {
+  cursor: default;
 }
 
 .game-over {
-    background-color: red;
-    opacity: 0.8;
+  background-color: red;
+  opacity: 0.8;
 }
 
 .red {
-    background-color: red;
+  background-color: red;
 }
 
 .green {
-    background-color: green;
+  background-color: green;
 }
 
 .blue {
-    background-color: blue;
+  background-color: blue;
 }
 
 .yellow {
-    background-color: yellow;
+  background-color: yellow;
 }
 
 .pressed {
-    box-shadow: 0 0 20px white;
-    background-color: grey;
+  box-shadow: 0 0 20px white;
+  background-color: grey;
+}
+
+.congrats {
+  margin: 1rem auto 2rem;
+  max-width: 800px;
+  color: #06D6A0;
+}
+
+.congrats h2 {
+  font-size: clamp(1.1rem, 4.5vw, 2.2rem);
+  line-height: 1.6;
+}
+
+.congrats p {
+  font-size: clamp(0.75rem, 2.5vw, 1.1rem);
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+
+.congrats-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+footer {
+  padding: 1rem;
+  font-size: 0.6rem;
+}
+
+footer a {
+  color: #FEF2BF;
+  opacity: 0.7;
 }

@@ -1,51 +1,58 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
-  <title>Simon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simon Game – Memory Challenge | Rishi Joshi</title>
+  <meta name="description" content="Simon memory game built with HTML, CSS, JavaScript and jQuery. Repeat the colour sequence, clear all 5 levels and beat your saved high score. Works on desktop and mobile.">
+  <meta name="theme-color" content="#011F3F">
+  <meta property="og:title" content="Simon Game – Memory Challenge">
+  <meta property="og:description" content="Repeat the colour sequence and beat your high score. Works with keyboard, mouse and touch.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./simon.css">
-  <link href="https://fonts.googleapis.com/css?family=Press+Start+2P" rel="stylesheet">
 </head>
 
 <body>
-  <h1 id="level-title">Press A Key to Start</h1>
-  <div id="game-container" class="container">
-    <div lass="row">
+  <main>
+    <h1 id="level-title" aria-live="polite">Press Start</h1>
 
-      <div type="button" id="green" class="btn green">
-
-      </div>
-
-      <div type="button" id="red" class="btn red">
-
-      </div>
+    <div class="scoreboard">
+      <span>Score: <strong id="score">0</strong></span>
+      <span>Best: <strong id="high-score">0</strong></span>
     </div>
 
-    <div class="row">
+    <button id="start-btn" class="start-btn" type="button">Start</button>
+    <p id="hint" class="hint">or press any key</p>
 
-      <div type="button" id="yellow" class="btn yellow">
-
-      </div>
-      <div type="button" id="blue" class="btn blue">
-
-      </div>
-
+    <div id="game-container" class="container">
+      <button type="button" id="green" class="btn green" aria-label="Green"></button>
+      <button type="button" id="red" class="btn red" aria-label="Red"></button>
+      <button type="button" id="yellow" class="btn yellow" aria-label="Yellow"></button>
+      <button type="button" id="blue" class="btn blue" aria-label="Blue"></button>
     </div>
 
-  </div>
+    <div id="congrats-container" class="congrats" hidden>
+      <h2>🎉 Congrats, you cleared the game! 🎉</h2>
+      <p>You successfully completed all <span id="max-level">5</span> levels!</p>
+      <div class="congrats-actions">
+        <button id="play-again-btn" class="start-btn" type="button">Play Again</button>
+        <button id="keep-going-btn" class="start-btn secondary" type="button">Keep Going</button>
+      </div>
+    </div>
+  </main>
 
-  <div id="congrats-container" style="display: none; text-align: center; margin-top: 50px;">
-    <h1 style="color: #06D6A0; font-size: 48px; margin-bottom: 30px;">🎉 CONGRATS YOU CLEARED THE GAME! 🎉</h1>
-    <p style="color: #06D6A0; font-size: 24px; margin-bottom: 20px;">You successfully completed all 5 levels!</p>
-    <button onclick="location.reload()" style="padding: 15px 30px; font-size: 18px; background-color: #06D6A0; color: #000; border: none; border-radius: 5px; cursor: pointer; font-family: 'Press Start 2P';">Play Again</button>
-  </div>
+  <footer>
+    <a href="https://github.com/rishijoshi123/simon_game">Made by Rishi Joshi</a>
+  </footer>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="./simon.js" charset="utf-8"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script src="./simon.js"></script>
 
 </body>
 
 </html>
-
-
